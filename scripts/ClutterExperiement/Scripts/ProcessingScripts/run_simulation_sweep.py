@@ -34,10 +34,9 @@ from make_obstacles_based_on_poisson_disk_sample import make_obstacles
 # from plotting.sensory_volume_module import SensoryVolumeModule
 from plotting.visualizer import visualize
 from scipy.spatial import ConvexHull
-from scores.run_score_calcs import (
-    given_history_list_generate_score_files_for_sensitivity,
-)
+from scores.run_score_calcs import given_history_list_generate_score_files
 from simulation.class_simulation import Simulation
+from supporting_files.vectors import Vector
 
 
 def real_size_to_scatter_size(real_size_m, fig, arena_width_m):
@@ -84,6 +83,8 @@ def run_simulation(cfg: DictConfig) -> None:
         termination_criteria="distance",
     )
     sim.obstacles.extend(clutter_objects)
+    sim.bats[0].position = Vector(0.1, 2.5)
+    sim.bats[0].direction = Vector(1, 0)
     sim.run()
 
     history_list = stitch_together_pickle_history_lists_and_store(
@@ -92,7 +93,7 @@ def run_simulation(cfg: DictConfig) -> None:
         f"job_number_{hydra_job_num}",
     )
 
-    given_history_list_generate_score_files_for_sensitivity(
+    given_history_list_generate_score_files(
         history_list,
         hydra_job_dir,
         job_uuid,
@@ -100,59 +101,144 @@ def run_simulation(cfg: DictConfig) -> None:
         range_of_distance_for_local_score=np.arange(0.5, 4, 0.5),
     )
 
-    # visualize(
-    #     output_dir=OUTPUT_DIR,
-    #     save_animation=hydra_parent_dir,
-    #     unique_id=f"job_number_{hydra_job_num}",
-    #     resolution=50,
-    #     show_sounds=False,
-    #     focal_bat=0,
-    #     modules=[
-    #         "arena",
-    #         # "polarization_milling",
-    #         "info_text",
-    #         # "ipi_radial",
-    #         # "sum_radial",
-    #         "sensory_volume",
-    #     ],
-    # )
+    visualize(
+        output_dir=OUTPUT_DIR,
+        save_animation=hydra_parent_dir,
+        unique_id=f"job_number_{hydra_job_num}",
+        resolution=50,
+        show_sounds=False,
+        focal_bat=0,
+        modules=[
+            "arena",
+            # "polarization_milling",
+            "info_text",
+            # "ipi_radial",
+            # "sum_radial",
+            "sensory_volume",
+        ],
+    )
 
+    # sns.set_theme(style="whitegrid", context="talk")
+    # fig, ax = plt.subplots(figsize=(9, 5))
+    # fig.patch.set_facecolor("black")
+    # ax.set_facecolor("black")
+
+    # positions = np.array([i["bat_positions"][0] for i in history_list][::30])
+    # # print(positions)
+    # x, y = positions[:, 0], positions[:, 1]
+
+    # fig, ax = plt.subplots(figsize=(9, 5))
+
+    # s_bat = real_size_to_scatter_size(0.25, fig, 9)
+    # s_obstacle = real_size_to_scatter_size(0.04, fig, 9)
+    # # hull = ConvexHull(positions)
+
+    # sns.scatterplot(x=x, y=y, color="black", alpha=0.2, ax=ax, s=s_bat)
+    # ax.scatter(
+    #     clutter_positions[:, 0],
+    #     clutter_positions[:, 1],
+    #     label=f"obstacles, pds_radius={cfg.arena.poisson_disk_radius}",
+    #     s=s_obstacle,
+    #     marker="+",
+    # )
+    # ax.scatter(*positions[0], c="#55A868", s=120, label="Start", zorder=3)
+    # ax.scatter(*positions[-1], c="#C44E52", s=120, label="End", zorder=3)
+    # # for simplex in hull.simplices:
+    # #     ax.plot(positions[simplex, 0], positions[simplex, 1], "r-", linewidth=2)
+    # # ax.fill(
+    # #     positions[hull.vertices, 0],
+    # #     positions[hull.vertices, 1],
+    # #     alpha=0.2,
+    # #     color="lightgreen",
+    # # )
+    # ax.tick_params(colors="white")
+    # for spine in ax.spines.values():
+    #     spine.set_color("white")
+    # ax.grid(color="gray", alpha=0.25)
+    # ax.set(xlim=(0, 9), ylim=(0, 5), aspect="equal")
+    # ax.legend(
+    #     frameon=True,
+    #     facecolor="black",
+    #     edgecolor="white",
+    #     labelcolor="white",
+    # )
+    # sns.despine()
+    # plt.tight_layout()
+    # plt.savefig(hydra_parent_dir + f"/traj_{hydra_job_num}.png")
+    # plt.close()
     sns.set_theme(style="whitegrid", context="talk")
 
-    positions = np.array([i["bat_positions"][0] for i in history_list][::30])
-    # print(positions)
+    positions = np.array([i["bat_positions"][0] for i in history_list][::50])
     x, y = positions[:, 0], positions[:, 1]
 
     fig, ax = plt.subplots(figsize=(9, 5))
+    fig.patch.set_facecolor("black")
+    ax.set_facecolor("black")
 
     s_bat = real_size_to_scatter_size(0.25, fig, 9)
     s_obstacle = real_size_to_scatter_size(0.04, fig, 9)
-    hull = ConvexHull(positions)
 
-    sns.scatterplot(x=x, y=y, color="black", alpha=0.2, ax=ax, s=s_bat)
+    sns.scatterplot(
+        x=x,
+        y=y,
+        color="white",
+        alpha=0.2,
+        ax=ax,
+        s=s_bat,
+    )
+
+    ax.scatter(
+        *positions[0],
+        c="#55A868",
+        s=120,
+        label="Start",
+        zorder=3,
+    )
+
+    ax.scatter(
+        *positions[-1],
+        c="#C44E52",
+        s=120,
+        label="End",
+        zorder=3,
+    )
     ax.scatter(
         clutter_positions[:, 0],
         clutter_positions[:, 1],
-        label=f"obstacles, pds_radius={cfg.arena.poisson_disk_radius}",
+        color="yellow",
+        label=f"Obstacles",
         s=s_obstacle,
         marker="+",
     )
-    ax.scatter(*positions[0], c="#55A868", s=120, label="Start", zorder=3)
-    ax.scatter(*positions[-1], c="#C44E52", s=120, label="End", zorder=3)
-    for simplex in hull.simplices:
-        ax.plot(positions[simplex, 0], positions[simplex, 1], "r-", linewidth=2)
-    ax.fill(
-        positions[hull.vertices, 0],
-        positions[hull.vertices, 1],
-        alpha=0.2,
-        color="lightgreen",
+
+    ax.tick_params(colors="white")
+
+    for spine in ax.spines.values():
+        spine.set_color("white")
+
+    ax.grid(color="gray", alpha=0.25)
+
+    ax.set(
+        xlim=(0, 9),
+        ylim=(0, 5),
+        aspect="equal",
     )
 
-    ax.set(xlim=(0, 9), ylim=(0, 5), aspect="equal")
-    ax.legend(frameon=False)
-    sns.despine()
+    ax.legend(
+        frameon=True,
+        facecolor="black",
+        edgecolor="white",
+        labelcolor="white",
+        loc="upper left",
+        bbox_to_anchor=(1.02, 1),
+    )
+
     plt.tight_layout()
-    plt.savefig(hydra_parent_dir + f"/traj_{hydra_job_num}.png")
+    plt.savefig(
+        hydra_parent_dir + f"/traj_{hydra_job_num}.png",
+        facecolor="black",
+    )
+
     plt.close()
 
 

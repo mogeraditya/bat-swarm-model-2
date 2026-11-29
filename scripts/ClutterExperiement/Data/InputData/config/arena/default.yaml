@@ -1,7 +1,7 @@
 #time
 SIM_DURATION: 60
 TIME_STEP: 0.001
-DISTANCE_CAP: 50
+DISTANCE_CAP: 70
 
 #agents
 NUM_BATS: 1
@@ -27,8 +27,9 @@ CLEANUP_PLOT_DATA: 2000
 #constants!
 SOUND_SPEED: 343
 AIR_ABSORPTION: 1
-seed: 67
-poisson_disk_radius: 1
+seed: 6987
+poisson_disk_radius: 0.9
+control_type: "treatment"
 
 # TODO: redundant
 OUTPUT_DIR_FOR_SIMULATION: "BLANK_TEST"

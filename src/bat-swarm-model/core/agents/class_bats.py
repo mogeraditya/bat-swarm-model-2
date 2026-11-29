@@ -39,9 +39,7 @@ class Bat:
             random.uniform(2, self.parameters_df["ARENA_LENGTH"] - 2),
         )  # randomize initial position placement. you can also reset this in simulation.
 
-        self.direction = Vector(
-            1, 0
-        )  # Vector().random_direction()  # randomize start direction # TODO : FLAG
+        self.direction = Vector().random_direction()  # randomize start direction # TODO : FLAG
         # allocentric axis is set to start direction
         self.allocentric_axis_y = self.direction
 

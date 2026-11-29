@@ -140,10 +140,10 @@ def parallel_process_with_pool(
 
 if __name__ == "__main__":
     # Directory containing your parameter files
-    PARAM_DIR = "./scripts/GroupExperiment/Data/InputData/group_multirun/"
+    PARAM_DIR = "/home/adityamoger/Documents/GitHub/claude-bs/make_videos/1150/"
 
     N_RUNS = 1  # Number of iterations per parameter set
-    DATA_STORAGE_DIR = r"./group_multirun_analysis_test/"  # Base output directory
+    DATA_STORAGE_DIR = r"/home/adityamoger/Documents/GitHub/claude-bs/make_videos/1150/"  # Base output directory
     # MAX_WORKERS = 4  # Limit number of parallel processes
 
     # Run parallel processing

@@ -387,7 +387,7 @@ class Simulation:
             "local_density_score_list": [
                 local_density_list[bat.id] for bat in self.bats
             ],
-            "milling_score": compute_milling(bat_directions, bat_positions),
+            # "milling_score": compute_milling(bat_directions, bat_positions),
         }
 
         return dictionary_w_information

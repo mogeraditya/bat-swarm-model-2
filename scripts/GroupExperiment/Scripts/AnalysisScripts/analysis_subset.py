@@ -175,6 +175,12 @@ def _(df_slider, plt, sns):
 
 
 @app.cell
+def _(df_slider):
+    df_slider["wall collision total"]
+    return
+
+
+@app.cell
 def _(df_slider, plt, sns):
     plt.figure(figsize=(12,6))
     plt.subplot(1,2,1)
@@ -213,10 +219,15 @@ def _(df_slider2, plt, sns):
 def _(df_slider, plt, sns):
     plt.figure(figsize=(12,6))
     plt.subplot(1,2,1)
-    g2 = sns.lineplot(data=df_slider, x="NUM_BATS", y="wall collision total", hue="MEMORY_WINDOW_FOR_CONSISTENCY", errorbar="pi")
+    g2 = sns.lineplot(data=df_slider, x="NUM_BATS", y="wall collision total", hue="control_type", errorbar="pi")
     # g2.set(yscale="log")
     plt.subplot(1,2,2)
     sns.lineplot(data=df_slider, x="NUM_BATS", y="interbat collision total", hue="control_type", errorbar="pi")
+    return
+
+
+@app.cell
+def _():
     return
 
 

@@ -10,6 +10,7 @@ import numpy as np
 import omegaconf
 import seaborn as sns
 from hydra.core.hydra_config import HydraConfig
+from matplotlib.lines import Line2D
 from omegaconf import DictConfig, OmegaConf
 from tqdm import tqdm
 
@@ -37,9 +38,7 @@ from data_storage.combine_files_post_storage import (
 # from plotting.sensory_volume_module import SensoryVolumeModule
 from plotting.visualizer import visualize
 from scipy.spatial import ConvexHull
-from scores.run_score_calcs import (
-    given_history_list_generate_score_files_for_sensitivity,
-)
+from scores.run_score_calcs import given_history_list_generate_score_files
 from simulation.class_simulation import Simulation
 
 
@@ -82,7 +81,7 @@ def run_simulation(cfg: DictConfig) -> None:
         OUTPUT_DIR,
         store_history=True,
         store_data_for_plotting=True,
-        termination_criteria="time",
+        termination_criteria="distance",
     )
 
     sim.run()
@@ -94,7 +93,7 @@ def run_simulation(cfg: DictConfig) -> None:
     )
 
     df_score_summary, bat_collision_count, wall_collision_count = (
-        given_history_list_generate_score_files_for_sensitivity(
+        given_history_list_generate_score_files(
             history_list,
             hydra_job_dir,
             job_uuid,
@@ -116,26 +115,28 @@ def run_simulation(cfg: DictConfig) -> None:
     #         "info_text",
     #         # "ipi_radial",
     #         # "sum_radial",
-    #         "sensory_volume",
+    #         # "sensory_volume",
     #     ],
+    #     rows=1,
+    #     columns=2,
     # )
 
-    sns.set_theme(style="whitegrid", context="talk")
+    # sns.set_theme(style="whitegrid", context="talk")
 
-    positions = np.array([i["bat_positions"][0] for i in history_list][::30])
+    # positions = np.array([i["bat_positions"][0] for i in history_list][::30])
 
-    x, y = positions[:, 0], positions[:, 1]
+    # x, y = positions[:, 0], positions[:, 1]
 
-    fig, ax = plt.subplots(figsize=(9, 5))
+    # fig, ax = plt.subplots(figsize=(9, 5))
 
-    s_bat = real_size_to_scatter_size(0.125, fig, 9)
-    s_obstacle = real_size_to_scatter_size(0.04, fig, 9)
-    # hull = ConvexHull(positions)
+    # s_bat = real_size_to_scatter_size(0.125, fig, 9)
+    # s_obstacle = real_size_to_scatter_size(0.04, fig, 9)
+    # # hull = ConvexHull(positions)
 
-    sns.scatterplot(x=x, y=y, color="black", alpha=0.2, ax=ax, s=s_bat)
+    # sns.scatterplot(x=x, y=y, color="black", alpha=0.2, ax=ax, s=s_bat)
 
-    ax.scatter(*positions[0], c="#55A868", s=120, label="Start", zorder=3)
-    ax.scatter(*positions[-1], c="#C44E52", s=120, label="End", zorder=3)
+    # ax.scatter(*positions[0], c="#55A868", s=120, label="Start", zorder=3)
+    # ax.scatter(*positions[-1], c="#C44E52", s=120, label="End", zorder=3)
     # for simplex in hull.simplices:
     #     ax.plot(positions[simplex, 0], positions[simplex, 1], "r-", linewidth=2)
     # ax.fill(
@@ -145,7 +146,7 @@ def run_simulation(cfg: DictConfig) -> None:
     #     color="lightgreen",
     # )
 
-    ax.set(xlim=(0, 9), ylim=(0, 5), aspect="equal")
+    # ax.set(xlim=(0, 9), ylim=(0, 5), aspect="equal")
     # ax.legend(
     #     frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1), borderaxespad=0.0
     # )
@@ -156,38 +157,170 @@ def run_simulation(cfg: DictConfig) -> None:
     #     f"space occupied: {df_score_summary["space_occupied"][0]:.2f} m\u00b2 \n"
     #     f"duration: {df_score_summary["duration"][0]/1000:.2f} s"
     # )
-    scores_text = (
-        f"Num Bats: {df_score_summary["NUM_BATS"][0]}\n"
-        f"Wall Collisions: {wall_collision_count}\n"
-        f"Space Occupied: {df_score_summary['space_occupied'][0]:.2f} m\u00b2\n"
-        f"Duration: {df_score_summary['duration'][0]/1000:.2f} s\n"
-        f"Call Rate (fast): {df_score_summary["CALL_RATE_FAST"][0]}\n"
-        f"Call Dir: {df_score_summary["CALL_DIRECTIONALITY"][0]}\n"
-        f"Hearing Threshold: {df_score_summary["HEARING_THRESHOLD"][0]} dB\n"
-        f"Radial Res: {df_score_summary["BAT_RADIAL_RESOLUTION"][0]}\n"
-        f"Angular Res: {df_score_summary["BAT_ANGULAR_RESOLUTION"][0]}°\n"
-        f"Frontal Range: {df_score_summary["BAT_FRONTAL_RANGE"][0]}°\n"
-        f"Consistency Delay: {df_score_summary["CONSISTENCY_TIME_DELAY_CAP"][0]:.3f}s\n"
-        f"Consistency Window: {df_score_summary["MEMORY_WINDOW_FOR_CONSISTENCY"][0]}\n"
-        f"Jammer Resolution: {df_score_summary["JAMMER_RESOLUTION"][0]:.3f}m\n"
-        f"control type: {df_score_summary["control_type"][0]}\n"
-    )
+    # scores_text = (
+    #     f"Num Bats: {df_score_summary["NUM_BATS"][0]}\n"
+    #     f"Wall Collisions: {wall_collision_count}\n"
+    #     f"Space Occupied: {df_score_summary['space_occupied'][0]:.2f} m\u00b2\n"
+    #     f"Duration: {df_score_summary['duration'][0]/1000:.2f} s\n"
+    #     f"Call Rate (fast): {df_score_summary["CALL_RATE_FAST"][0]}\n"
+    #     f"Call Dir: {df_score_summary["CALL_DIRECTIONALITY"][0]}\n"
+    #     f"Hearing Threshold: {df_score_summary["HEARING_THRESHOLD"][0]} dB\n"
+    #     f"Radial Res: {df_score_summary["BAT_RADIAL_RESOLUTION"][0]}\n"
+    #     f"Angular Res: {df_score_summary["BAT_ANGULAR_RESOLUTION"][0]}°\n"
+    #     f"Frontal Range: {df_score_summary["BAT_FRONTAL_RANGE"][0]}°\n"
+    #     f"Consistency Delay: {df_score_summary["CONSISTENCY_TIME_DELAY_CAP"][0]:.3f}s\n"
+    #     f"Consistency Window: {df_score_summary["MEMORY_WINDOW_FOR_CONSISTENCY"][0]}\n"
+    #     f"Jammer Resolution: {df_score_summary["JAMMER_RESOLUTION"][0]:.3f}m\n"
+    #     f"control type: {df_score_summary["control_type"][0]}\n"
+    # )
 
-    fig.text(
-        0.85,
-        0.5,
-        scores_text,
-        fontsize=12,
-        ha="center",
-        va="center",
-        bbox=dict(boxstyle="round,pad=0.3", facecolor="lightgray", alpha=0.8),
-        transform=fig.transFigure,
-    )
+    # fig.text(
+    #     0.85,
+    #     0.5,
+    #     scores_text,
+    #     fontsize=12,
+    #     ha="center",
+    #     va="center",
+    #     bbox=dict(boxstyle="round,pad=0.3", facecolor="lightgray", alpha=0.8),
+    #     transform=fig.transFigure,
+    # )
     # plt.tight_layout(rect=[0, 0, 0.85, 1])
+    # sns.set_theme(style="whitegrid", context="talk")
+    
+    # positions = np.array([i["bat_positions"][0] for i in history_list][::30])
+    # x, y = positions.T
 
-    sns.despine()
-    plt.savefig(hydra_parent_dir + f"/traj_{hydra_job_num}.png")
-    plt.close()
+    # fig, ax = plt.subplots(figsize=(9, 5))
+    # fig.patch.set_facecolor("black")
+    # ax.set_facecolor("black")
+
+    # # Plot bat positions
+    # sns.scatterplot(
+    #     x=x,
+    #     y=y,
+    #     ax=ax,
+    #     color="white",
+    #     alpha=0.25,
+    #     s=real_size_to_scatter_size(0.125, fig, 9),
+    #     edgecolor=None,
+    # )
+
+    # ax.scatter(*positions[0], color="#55D68A", s=120, zorder=4)
+    # ax.scatter(*positions[-1], color="#FF6B6B", s=120, zorder=4)
+
+    # # Use actual wall limits here if they are known
+    # xmin, xmax, ymin, ymax = 0, 9, 0, 5
+    # spacing, arrow_length, jammer_color = 0.8, 0.28, "#FF3030"
+
+    # # Wall coordinates, inward arrow directions
+    # walls = [
+    #     (
+    #         np.arange(xmin + spacing, xmax, spacing),
+    #         np.full_like(np.arange(xmin + spacing, xmax, spacing), ymin),
+    #         0,
+    #         1,
+    #     ),  # bottom
+    #     (
+    #         np.arange(xmin + spacing, xmax, spacing),
+    #         np.full_like(np.arange(xmin + spacing, xmax, spacing), ymax),
+    #         0,
+    #         -1,
+    #     ),  # top
+    #     (
+    #         np.full_like(np.arange(ymin + spacing, ymax, spacing), xmin),
+    #         np.arange(ymin + spacing, ymax, spacing),
+    #         1,
+    #         0,
+    #     ),  # left
+    #     (
+    #         np.full_like(np.arange(ymin + spacing, ymax, spacing), xmax),
+    #         np.arange(ymin + spacing, ymax, spacing),
+    #         -1,
+    #         0,
+    #     ),  # right
+    # ]
+
+    # for wall_x, wall_y, dx, dy in walls:
+    #     ax.quiver(
+    #         wall_x,
+    #         wall_y,
+    #         dx * np.full_like(wall_x, arrow_length),
+    #         dy * np.full_like(wall_y, arrow_length),
+    #         color=jammer_color,
+    #         angles="xy",
+    #         scale_units="xy",
+    #         scale=1,
+    #         width=0.006,
+    #         headwidth=5,
+    #         headlength=7,
+    #         zorder=5,
+    #     )
+
+    # # Draw room boundary
+    # ax.plot(
+    #     [xmin, xmax, xmax, xmin, xmin],
+    #     [ymin, ymin, ymax, ymax, ymin],
+    #     color="white",
+    #     linewidth=1.5,
+    #     zorder=3,
+    # )
+
+    # ax.set(
+    #     xlim=(xmin, xmax),
+    #     ylim=(ymin, ymax),
+    #     aspect="equal",
+    #     xlabel="X Position (m)",
+    #     ylabel="Y Position (m)",
+    # )
+
+    # ax.tick_params(colors="white")
+    # for spine in ax.spines.values():
+    #     spine.set_color("white")
+
+    # ax.grid(color="gray", alpha=0.25)
+
+    # ax.legend(
+    #     handles=[
+    #         Line2D(
+    #             [0],
+    #             [0],
+    #             marker="o",
+    #             color="none",
+    #             markerfacecolor="#55D68A",
+    #             markersize=10,
+    #             label="Start",
+    #         ),
+    #         Line2D(
+    #             [0],
+    #             [0],
+    #             marker="o",
+    #             color="none",
+    #             markerfacecolor="#FF6B6B",
+    #             markersize=10,
+    #             label="End",
+    #         ),
+    #         Line2D(
+    #             [0],
+    #             [0],
+    #             color=jammer_color,
+    #             linewidth=2,
+    #             marker=">",
+    #             markersize=8,
+    #             label="Jammers",
+    #         ),
+    #     ],
+    #     facecolor="black",
+    #     edgecolor="white",
+    #     labelcolor="white",
+    #     loc="upper left",
+    #     bbox_to_anchor=(1.02, 1),
+    # )
+
+    # plt.tight_layout()
+    # # plt.show()
+    # # sns.despine()
+    # plt.savefig(hydra_parent_dir + f"/traj_{hydra_job_num}.png")
+    # plt.close()
 
 
 if __name__ == "__main__":

@@ -10,26 +10,24 @@ if __name__ == "__main__":
     #           show_sounds=True, focal_bat=0)
 
     # Only want the arena + sensory volume + text counters this time:
-    OUTPUT_DIR = (
-        r"/home/adityamoger/Documents/GitHub/claude-bs/outputs/2026-11-18/19-49-26/"
-    )
+    OUTPUT_DIR = r"/home/adityamoger/Documents/GitHub/claude-bs/make_videos/1150/"
     visualize(
         output_dir=OUTPUT_DIR,
         save_animation=OUTPUT_DIR,
-        unique_id="plots",
+        unique_id="plots_wo_sound",
         resolution=30,
         show_sounds=False,
         focal_bat=0,
         modules=[
             "arena",
             # "polarization_milling",
-            # "info_text",
+            "info_text",
             # "ipi_radial",
             # "sum_radial",
             # "intensity",
             # "sensory_volume",
         ],
         rows=1,
-        columns=1,
+        columns=2,
         # or equivalently: modules=["arena", "sensory_volume", "info_text"]
     )
