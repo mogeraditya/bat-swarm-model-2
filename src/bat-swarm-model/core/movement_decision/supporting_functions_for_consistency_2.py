@@ -130,19 +130,23 @@ def given_matrix_find_cell_to_respond_to_presence(
 ):
     angle = axis.angle_between(direction)
 
-    if check_if_no_sound_in_front_of_bat(m, angle, n, p):
-        return np.nan, np.nan
+    
 
     # cells, values = given_matrix_shortlist_response_cells(m, n)
     cells = np.argwhere(m >= n)
+    column_labels_of_cells = [i[1] for i in cells]
     values = intensity[m >= n]
     # print(cells, values)
+    if check_if_no_sound_in_front_of_bat(m, angle, n, p):
+        return (np.nan, np.nan), column_labels_of_cells
+
     if np.isnan(cells[0, 0]):
-        return np.nan, np.nan
+        return (np.nan, np.nan), column_labels_of_cells
 
     if any(all(x in row for x in previous) for row in cells):
-        return previous
+        return previous, column_labels_of_cells
 
     out = cells[np.argsort(values)[-1]]
     # print(out)
-    return tuple(out)
+
+    return tuple(out), column_labels_of_cells

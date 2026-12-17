@@ -121,6 +121,8 @@ def given_history_list_generate_score_files(
         for i, bat_directions in enumerate(bat_directions_list)
     ]
 
+    nnd_timeseries = compute_nearest_neighbour_distance(bat_positions_list)
+
     list_of_local_polarization_timeseries = []
     list_of_local_polarization_summary = []
     keys_for_local_polarization = []
@@ -144,18 +146,21 @@ def given_history_list_generate_score_files(
                 f"std local polarization, range {distance}",
             ]
         )
-
+    print(nnd_timeseries)
+    print("nnd")
     list_of_timeseries_scores = [
         timeseries_cumulative_bat_bat_collision,
         timeseries_cumulative_wall_collision,
         polarization_list,
         milling_list,
+        nnd_timeseries
     ]
     list_of_keys_timeseries = [
         "interbat collision cumulative",
         "wall collision cumulative",
         "polarization",
         "milling",
+        "nnd"
     ]
 
     list_of_timeseries_scores.extend(list_of_local_polarization_timeseries)

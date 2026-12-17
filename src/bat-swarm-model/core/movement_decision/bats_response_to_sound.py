@@ -68,7 +68,7 @@ def decide_next_direction_based_on_consistency(self, detected_sound_objects):
     self.sum_grids_in_memory_intensity = sum_grids_in_memory_intensity.copy()
     self.ipi_matrix_for_consistency = grids_to_consider_for_direction_change[-1]
 
-    cell_index_to_respond_to = given_matrix_find_cell_to_respond_to_presence(
+    cell_index_to_respond_to, self.columns_w_consistent_cells = given_matrix_find_cell_to_respond_to_presence(
         sum_grids_in_memory,
         sum_grids_in_memory_intensity,
         number_of_consistent_ipis_for_behaviour,
@@ -79,6 +79,8 @@ def decide_next_direction_based_on_consistency(self, detected_sound_objects):
     )
 
     self.cell_index_to_respond_to = cell_index_to_respond_to
+    # print(cell_index_to_respond_to)
+
     if np.isnan(cell_index_to_respond_to[0]):
         next_direction = self.next_direction
         response_type = None
@@ -139,6 +141,7 @@ def decide_next_direction_based_on_loudness(self, detected_sound_objects):
         self.allocentric_axis_y,
         self.id,
         self.cell_index_to_respond_to,
+        self.columns_w_consistent_cells
     )
 
     self.cell_index_to_respond_to = cell_index_to_respond_to

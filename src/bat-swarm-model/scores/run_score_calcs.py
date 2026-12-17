@@ -902,6 +902,7 @@ def given_history_list_generate_score_files(
         bat_positions_list,
         parameters,
     )
+    nnd_timeseries = compute_nearest_neighbour_distance(bat_positions_list)
 
     space_occupied_counter = space_occupied_score(
         parameters,
@@ -960,6 +961,7 @@ def given_history_list_generate_score_files(
         "wall collision cumulative": sampled_wall_collisions,
         "polarization": polarization_array,
         "milling": milling_array,
+        "nnd": nnd_timeseries
     }
 
     for distance_index, distance in enumerate(neighbourhood_distances):

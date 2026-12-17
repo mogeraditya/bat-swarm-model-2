@@ -29,7 +29,7 @@ def compute_nearest_neighbour_distance(bat_positions):
 
         frame_nearest_distances = np.min(distance_matrix, axis=1)
 
-        nearest_neighbour_distances.append(frame_nearest_distances)
+        nearest_neighbour_distances.append(np.mean(frame_nearest_distances))
 
     if not nearest_neighbour_distances:
         return np.nan

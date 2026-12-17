@@ -10,7 +10,7 @@ if __name__ == "__main__":
     #           show_sounds=True, focal_bat=0)
 
     # Only want the arena + sensory volume + text counters this time:
-    OUTPUT_DIR = r"/home/adityamoger/Documents/GitHub/claude-bs/make_videos/1150/"
+    OUTPUT_DIR = r"/home/adityamoger/Documents/GitHub/claude-bs/outputs/2026-12-17/no_passive"
     visualize(
         output_dir=OUTPUT_DIR,
         save_animation=OUTPUT_DIR,

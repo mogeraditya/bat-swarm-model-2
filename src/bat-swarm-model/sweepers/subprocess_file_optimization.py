@@ -7,7 +7,7 @@ def main():
     subprocess.run(
         [
             "python",
-            "./src/run_simulation/run_simulation_for_optima.py",
+            "./src/run_simulation/run_simulation_fixed_setup_optima.py",
             "--multirun",
         ],
         check=True,

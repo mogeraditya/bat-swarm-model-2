@@ -57,10 +57,19 @@ def find_indices_corresponding_to_hearing_range(
 
     angles_to_hearing_range = convert_angles_to_negpi_to_pi(angles_to_hearing_range)
 
-    return [
+    indices= [
         bisect.bisect_left(spatial_grid_theta, angle) % len(spatial_grid_theta)
         for angle in angles_to_hearing_range
-    ]
+    ] 
+    # TODO : test
+    #remove duplicates
+    indices = list(set(indices))
+
+    return indices
+
+def remove_consistent_cells(hearing_range_indices, column_labels_of_cells):
+    modified_hearing_range_indices = [i for i in hearing_range_indices if i not in column_labels_of_cells]
+    return modified_hearing_range_indices
 
 
 def modify_matrix_based_on_hearing_range(
@@ -68,6 +77,7 @@ def modify_matrix_based_on_hearing_range(
     angle_between_reference_axis_and_bat,
     parameters_df,
     angle_threshold,
+    column_labels_of_cells = np.array([])
 ):
     angular_resolution = np.radians(parameters_df["BAT_ANGULAR_RESOLUTION"])
 
@@ -85,6 +95,12 @@ def modify_matrix_based_on_hearing_range(
         angle_between_reference_axis_and_bat,
         hearing_range,
     )
+    if len(column_labels_of_cells)!=0:
+        # print(f"pre {hearing_range_indices}")
+        hearing_range_indices = remove_consistent_cells(hearing_range_indices, column_labels_of_cells)
+        # print(f"consistent cells {column_labels_of_cells}")
+        # print(f"post {hearing_range_indices}")
+    # hearing_range_indices = remove_consistent_cells(hearing_range_indices, column_labels_of_cells)
 
     matrix_array = np.asarray(matrix)
     matrix_based_on_hearing_range = np.zeros_like(matrix_array)
@@ -234,6 +250,34 @@ def select_cell_to_respond_to(
 
         return selected_index, selected_intensity
 
+    if neighbour_selection == "weighted_average":
+        weights = np.asarray(active_intensities, dtype=float)
+        weight_sum = weights.sum()
+
+        number_of_cells = flat_matrix.size
+        candidate_angles = 2.0 * np.pi * candidates / number_of_cells
+
+        if weight_sum <= 1e-12:
+            # No usable intensity weights; use the unweighted logic or another fallback.
+            selected_index = int(candidates[np.argmax(active_intensities)])
+        else:
+            mean_sin = np.sum(weights * np.sin(candidate_angles)) / weight_sum
+            mean_cos = np.sum(weights * np.cos(candidate_angles)) / weight_sum
+
+            mean_vector_length = np.hypot(mean_sin, mean_cos)
+
+            if mean_vector_length < 1e-12:
+                selected_index = int(candidates[np.argmax(weights)])
+            else:
+                mean_angle = np.arctan2(mean_sin, mean_cos) % (2.0 * np.pi)
+                selected_index = (
+                    int(np.floor(mean_angle * number_of_cells / (2.0 * np.pi) + 0.5))
+                    % number_of_cells
+                )
+
+        selected_intensity = float(np.mean(active_intensities))
+        return selected_index, selected_intensity
+
     raise ValueError(
         "NEIGHBOUR_SELECTION should be 'loudest', 'random', "
         "or 'average' in the parameters file."
@@ -247,6 +291,7 @@ def given_matrix_find_cell_to_respond_to_loudest_sound(
     allocentric_axis_y,
     id,
     previous_output_cell,
+    columns_w_consistent_cells,
 ):
     """Select a cell, its representative intensity, and response type.
 
@@ -278,6 +323,7 @@ def given_matrix_find_cell_to_respond_to_loudest_sound(
         angle_between_reference_axis_and_bat,
         parameters_df,
         parameters_df["ANGLE_RANGE_FOR_ATTRACTION"],
+        column_labels_of_cells = columns_w_consistent_cells
     )
 
     (
@@ -306,7 +352,21 @@ def given_matrix_find_cell_to_respond_to_loudest_sound(
     is_bat_doing_attraction = bool(
         np.any(matrix_based_on_attraction_range > intensity_threshold_for_attraction)
     )
-
+    
+    if not is_bat_doing_attraction:
+        (
+        matrix_based_on_attraction_range,
+        attraction_range_indices,
+        ) = modify_matrix_based_on_hearing_range(
+            matrix,
+            angle_between_reference_axis_and_bat,
+            parameters_df,
+            parameters_df["ANGLE_RANGE_FOR_ATTRACTION_MAX"],
+            column_labels_of_cells = columns_w_consistent_cells
+        )
+        is_bat_doing_attraction = bool(
+        np.any(matrix_based_on_attraction_range > intensity_threshold_for_attraction)
+        )
     # Repulsion has priority when both thresholds are satisfied.
     if is_bat_doing_repulsion:
         response_type = "repulsion_passive"
@@ -446,6 +506,9 @@ def given_time_and_angle_return_direction_loudest_sound(
             f"'attraction_passive', got {response_type!r}."
         )
 
-    next_direction = bat_direction.rotate(angle_of_next_direction).normalize()
+    direction_towards_collective = bat_direction.rotate(angle_of_next_direction).normalize()
+    self_direction = bat_direction.normalize()
 
+    next_direction = ((self_direction*parameters_df["PROPENSITY_TO_KEEP_HEADING"])+(direction_towards_collective*parameters_df["PROPENSITY_TO_MOVE_TO_COLLECTIVE"])).normalize()
+    
     return next_direction, response_type

@@ -119,7 +119,7 @@ class Bat:
         self.log_distance_moved = 0
         self.controller_type = self.parameters_df["control_type"]
         # print(self.parameters_df["control_type"])
-
+        self.columns_w_consistent_cells = []
         self._cache_parameters()
 
     def _cache_parameters(self):
@@ -692,7 +692,7 @@ class Bat:
             # )
 
             self.speed = self.parameters_df["BAT_FAST_SPEED"]
-            self.rotation_speed = 0
+            
 
             # self.speed = self.parameters_df["BAT_FAST_SPEED"]
             # self.rotation_speed = 0
@@ -701,10 +701,12 @@ class Bat:
             self.speed = np.random.normal(
                 self.parameters_df["BAT_SLOW_SPEED"], scale=0.5
             )
+            self.rotation_speed = 204
         else:
             self.speed = np.random.normal(
                 loc=self.parameters_df["BAT_FAST_SPEED"], scale=1
             )
+            self.rotation_speed = 57
         # if self.is_bat_rotating:
         #     self.speed = self.parameters_df["BAT_SLOW_SPEED"]
 
