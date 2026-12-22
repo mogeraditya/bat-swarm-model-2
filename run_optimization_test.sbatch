@@ -1,29 +1,52 @@
-#!/bin/bash 
+#!/bin/bash
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1   # only start 1 task via srun because Python multiprocessing starts more tasks internally
-#SBATCH --cpus-per-task=128  
+#SBATCH --cpus-per-task=128
 #SBATCH --time 24:00:00
 
 #SBATCH -o 2_dynmod%j.out
 #SBATCH -e 2_dynmod%j.err
-#SBATCH --job-name=
+#SBATCH --job-name=dynamic_model
 #SBATCH --mail-type=ALL
 #SBATCH --mail-user=aditya.moger@uni-konstanz.de
 
+set -euo pipefail
 
-# Recommended: prevent nested threading inside each worker process
-# export OMP_NUM_THREADS=1
-# export MKL_NUM_THREADS=1
-# export OPENBLAS_NUM_THREADS=1
-# export NUMEXPR_NUM_THREADS=1
+# ---------------------------------------------------------------------------
+# uv setup (replaces conda)
+# ---------------------------------------------------------------------------
+# If your cluster provides uv as a module, prefer:
+#   module load uv
+# Otherwise install it into ~/.local/bin on first use:
+if ! command -v uv >/dev/null 2>&1; then
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    export PATH="$HOME/.local/bin:$PATH"
+fi
 
+# Keep uv's cache off the home quota (node-local scratch)
+export UV_CACHE_DIR="${TMPDIR:-/tmp}/uv-cache-${USER}"
+mkdir -p "$UV_CACHE_DIR"
 
-module load anaconda/3/2023.03
+# Prevent nested BLAS/OpenMP threads inside each worker process
+export OMP_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export NUMEXPR_NUM_THREADS=1
 
-conda init bash
-source ~/.bashrc
-conda activate /u/amoger/conda-envs/dynamic_model
+cd "$SLURM_SUBMIT_DIR"
 
-# Use srun inside allocations (good Slurm hygiene)
-srun python3 ./src/bat-swarm-model/run_simulation/run_simulation_fixed_setup_optima_pol_open_21_12.py -m $SLURM_CPUS_PER_TASK
+# ---------------------------------------------------------------------------
+# Create / sync the environment
+# ---------------------------------------------------------------------------
+# With pyproject.toml + uv.lock (recommended):
+# uv sync --frozen
 
+# If you only have requirements.txt instead, use:
+#   uv venv --python 3.12
+#   uv pip install -r requirements.txt
+
+# ---------------------------------------------------------------------------
+# Run
+# ---------------------------------------------------------------------------
+# --no-sync: the env is already synced above; don't re-sync inside srun
+srun uv run --no-sync python ./src/bat-swarm-model/run_simulation/run_simulation_fixed_setup_optima_pol_open_21_12.py -m "$SLURM_CPUS_PER_TASK"
