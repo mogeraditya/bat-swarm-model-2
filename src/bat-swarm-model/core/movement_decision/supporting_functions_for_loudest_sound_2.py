@@ -509,6 +509,18 @@ def given_time_and_angle_return_direction_loudest_sound(
     direction_towards_collective = bat_direction.rotate(angle_of_next_direction).normalize()
     self_direction = bat_direction.normalize()
 
-    next_direction = ((self_direction*parameters_df["PROPENSITY_TO_KEEP_HEADING"])+(direction_towards_collective*parameters_df["PROPENSITY_TO_MOVE_TO_COLLECTIVE"])).normalize()
+    combined_direction = (
+        self_direction * parameters_df["PROPENSITY_TO_KEEP_HEADING"]
+        + direction_towards_collective
+        * parameters_df["PROPENSITY_TO_MOVE_TO_COLLECTIVE"]
+    )
+
+    # The two weighted unit vectors can cancel exactly (e.g. equal propensities
+    # and a 180-degree repulsion turn), which would make normalize() divide by
+    # zero. Fall back to the current heading in that case.
+    if combined_direction.magnitude() < 1e-12:
+        next_direction = self_direction
+    else:
+        next_direction = combined_direction.normalize()
     
     return next_direction, response_type
