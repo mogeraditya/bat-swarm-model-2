@@ -25,12 +25,12 @@ from agents.class_obstacles import Obstacle
 from agents.class_sounds import DirectSound
 from agents.make_walls import make_walls
 from data_storage.handle_data_storage import handle_data_storage
-from scores.local_polarization_score import (
+from scores.run_score_calcs import (
     aggregate_local_polarization,
     compute_local_polarization_per_bat,
 )
-from scores.milling_score import compute_milling
-from scores.polarization_score import compute_polarization
+from scores.run_score_calcs import compute_milling
+from scores.run_score_calcs import compute_polarization
 from supporting_files.handle_reflections import handle_reflections
 from supporting_files.utilities import (
     creation_time_calculation,
