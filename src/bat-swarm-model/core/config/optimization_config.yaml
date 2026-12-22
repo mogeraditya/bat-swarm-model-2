@@ -2,6 +2,7 @@ defaults:
   - arena: default
   - bat: default
   - override hydra/sweeper: optuna
+  - override hydra/sweeper/sampler: nsgaii
   - override hydra/launcher: joblib
   - override hydra/job_logging: colorlog
   - override hydra/hydra_logging: colorlog
@@ -9,11 +10,12 @@ defaults:
 
 hydra:
   sweep:
+    # dir: ./${hydra.job.name}/ #/media/adityamoger/T7/${hydra.job.name}/
     dir: ./${hydra.job.name}/
     subdir: ${hydra.job.num}
   sweeper:
+    # dir: /${hydra.job.num}/
     sampler:
-      _target_: optuna.samplers.NSGAIISampler
       seed: 127
       population_size: 20
       mutation_prob: null
@@ -23,15 +25,20 @@ hydra:
     direction: [minimize, maximize]
     storage: sqlite:///optimization_sweep_09_12_walls_pol.db
     study_name: optimize_for_passive_09_12_walls_pol
-    n_trials: 500
-    n_jobs: 7
+    n_trials: 300
+    n_jobs: 72
     params:
       bat.PROPENSITY_TO_KEEP_HEADING: range(0.1, 7, step=0.5)
+      # bat.ROTATION_TIME_DELAY_CAP: range(0.012, 0.052, step=0.010)
       bat.PROPENSITY_TO_MOVE_TO_COLLECTIVE: range(0.1, 7, step=0.5)
       bat.SPL_THRESHOLD_FOR_ATTRACTION: choice(50,60,70)
       bat.SPL_THRESHOLD_FOR_REPULSION: choice(80,100)
       bat.SUSTAIN_SOUNDS: range(1, 9, step=2)
+      # bat.ANGLE_RANGE_FOR_REPULSION: range(30, 100, step=30)
+      # bat.BAT_FRONTAL_RANGE: range(30, 180, step=30)
       bat.ANGLE_RANGE_FOR_ATTRACTION: range(30, 120, step=30)
       bat.ANGLE_RANGE_FOR_ATTRACTION_MAX: range(30, 150, step=30)
+      # arena.seed: choice(80085)
+
   launcher:
     n_jobs: 20
