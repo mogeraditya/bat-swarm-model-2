@@ -10,9 +10,9 @@ defaults:
 
 hydra:
   sweep:
-    dir: /media/adityamoger/T7/${hydra.job.name}/
+    dir: ./${hydra.job.name}/ #/media/adityamoger/T7/${hydra.job.name}/
   sweeper:
-    # dir: /${hydra.job.num}/
+    dir: /${hydra.job.num}/
     sampler:
       seed: 127
       population_size: 20
