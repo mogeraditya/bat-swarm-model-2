@@ -1,4 +1,8 @@
 #!/bin/bash
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1   # only start 1 task via srun because Python multiprocessing starts more tasks internally
+
+#SBATCH --time 24:00:00
 #SBATCH -o ./out.%j
 #SBATCH -e ./err.%j
 #SBATCH -D ./
