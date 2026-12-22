@@ -16,22 +16,15 @@
 
 set -euo pipefail
 
-# ---------------------------------------------------------------------------
-# uv setup (replaces conda)
-# ---------------------------------------------------------------------------
-# If your cluster provides uv as a module, prefer:
-#   module load uv
-# Otherwise install it into ~/.local/bin on first use:
+# --- uv ---------------------------------------------------------------------
 if ! command -v uv >/dev/null 2>&1; then
     curl -LsSf https://astral.sh/uv/install.sh | sh
     export PATH="$HOME/.local/bin:$PATH"
 fi
 
-# Keep uv's cache off the home quota (node-local scratch)
 export UV_CACHE_DIR="${TMPDIR:-/tmp}/uv-cache-${USER}"
 mkdir -p "$UV_CACHE_DIR"
 
-# Prevent nested BLAS/OpenMP threads inside each worker process
 export OMP_NUM_THREADS=1
 export MKL_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
@@ -39,18 +32,17 @@ export NUMEXPR_NUM_THREADS=1
 
 cd "$SLURM_SUBMIT_DIR"
 
-# ---------------------------------------------------------------------------
-# Create / sync the environment
-# ---------------------------------------------------------------------------
-# With pyproject.toml + uv.lock (recommended):
+# --- environment ------------------------------------------------------------
+# Option A: requirements.txt (no pyproject.toml)
+uv venv --python 3.12
+uv pip install -r requirements.txt
+source .venv/bin/activate
+
+# Option B: project with pyproject.toml + uv.lock
 # uv sync --frozen
+# source .venv/bin/activate
 
-# If you only have requirements.txt instead, use:
-#   uv venv --python 3.12
-#   uv pip install -r requirements.txt
-
-# ---------------------------------------------------------------------------
-# Run
-# ---------------------------------------------------------------------------
-# --no-sync: the env is already synced above; don't re-sync inside srun
-srun uv run --no-sync python ./src/bat-swarm-model/run_simulation/run_simulation_fixed_setup_optima_pol_open_21_12.py -m "$SLURM_CPUS_PER_TASK"
+# --- run --------------------------------------------------------------------
+# NOTE: do NOT pass "-m 128". "-m" is Hydra's multirun flag and "128" is not a
+# valid override, which is what caused LexerNoViableAltException.
+srun python ./src/bat-swarm-model/run_simulation/run_simulation_fixed_setup_optima_pol_open_21_12.py
