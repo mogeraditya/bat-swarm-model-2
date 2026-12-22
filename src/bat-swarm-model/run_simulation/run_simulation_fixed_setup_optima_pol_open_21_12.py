@@ -81,7 +81,7 @@ def run_simulation(cfg: DictConfig) -> None:
         hydra_job_num,
         range_of_distance_for_local_score=np.arange(0.5, 4, 0.5),
     )
-    mean_local_pol = df_scores["mean local polarization, range 3.5"]
+    mean_local_pol = df_scores["mean polarization"]
     print(f"col, pol = {interbat_col, mean_local_pol}")
     return interbat_col, mean_local_pol
 

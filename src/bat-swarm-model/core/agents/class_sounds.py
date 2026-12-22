@@ -111,7 +111,7 @@ class EchoSound:
 
     def spl_at_receiver(self, receiver_position):
         angle_between_sound_and_receiver = self.direction_vector.angle_between(
-            receiver_position
+            receiver_position - self.origin
         )
         sound_directionality = self.sound_directionality(
             angle_between_sound_and_receiver
@@ -202,7 +202,7 @@ class DirectSound(EchoSound):
         Depends only on the sound's origin, direction and level, and the point."""
         # print(self.direction_vector)
         angle_between_sound_and_reflection_point = self.direction_vector.angle_between(
-            point
+            point - self.origin
         )
         call_directionality = call_directionality_factor(
             a=self.parameters_df["CALL_DIRECTIONALITY"],

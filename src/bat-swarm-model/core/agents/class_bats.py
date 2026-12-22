@@ -387,7 +387,7 @@ class Bat:
                 received_spl = sound.spl_at_receiver(position)
                 # compute angle between bat and sound direction.
                 angle_between_sound_and_bat = sound.direction_vector.angle_between(
-                    position
+                    position - sound.origin
                 )
                 # compute intensity loss by hearing directionality.
                 hearing_directionality = call_directionality_factor(
