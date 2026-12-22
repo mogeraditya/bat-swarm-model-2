@@ -1,11 +1,11 @@
 #!/bin/bash
-#SBATCH --nodes=1
+#SBATCH -o ./out.%j
+#SBATCH -e ./err.%j
+#SBATCH -D ./
+#SBATCH -J PYTHON_MP
+#SBATCH --nodes=1             # request a full node
 #SBATCH --ntasks-per-node=1   # only start 1 task via srun because Python multiprocessing starts more tasks internally
-#SBATCH --cpus-per-task=128
-#SBATCH --time 24:00:00
-
-#SBATCH -o 2_dynmod%j.out
-#SBATCH -e 2_dynmod%j.err
+#SBATCH --cpus-per-task=72    # assign all the cores to that first task to make room for Python's multiprocessing tasks
 #SBATCH --job-name=dynamic_model
 #SBATCH --mail-type=ALL
 #SBATCH --mail-user=aditya.moger@uni-konstanz.de
