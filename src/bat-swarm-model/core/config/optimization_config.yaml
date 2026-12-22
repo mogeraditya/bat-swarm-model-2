@@ -10,9 +10,11 @@ defaults:
 
 hydra:
   sweep:
-    dir: ./${hydra.job.name}/ #/media/adityamoger/T7/${hydra.job.name}/
+    # dir: ./${hydra.job.name}/ #/media/adityamoger/T7/${hydra.job.name}/
+    dir: ./${hydra.job.name}/
+    subdir: ${hydra.job.num}
   sweeper:
-    dir: /${hydra.job.num}/
+    # dir: /${hydra.job.num}/
     sampler:
       seed: 127
       population_size: 20
@@ -23,8 +25,8 @@ hydra:
     direction: [minimize, maximize]
     storage: sqlite:///optimization_sweep_09_12_walls_pol.db
     study_name: optimize_for_passive_09_12_walls_pol
-    n_trials: 500
-    n_jobs: 7
+    n_trials: 300
+    n_jobs: 72
     params:
       bat.PROPENSITY_TO_KEEP_HEADING: range(0.1, 7, step=0.5)
       # bat.ROTATION_TIME_DELAY_CAP: range(0.012, 0.052, step=0.010)
