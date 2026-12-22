@@ -14,28 +14,12 @@
 #SBATCH --mail-type=ALL
 #SBATCH --mail-user=aditya.moger@uni-konstanz.de
 
-set -euo pipefail
 
-# --- uv ---------------------------------------------------------------------
-if ! command -v uv >/dev/null 2>&1; then
-    curl -LsSf https://astral.sh/uv/install.sh | sh
-    export PATH="$HOME/.local/bin:$PATH"
-fi
-
-export UV_CACHE_DIR="${TMPDIR:-/tmp}/uv-cache-${USER}"
-mkdir -p "$UV_CACHE_DIR"
-
-export OMP_NUM_THREADS=1
-export MKL_NUM_THREADS=1
-export OPENBLAS_NUM_THREADS=1
-export NUMEXPR_NUM_THREADS=1
-
-cd "$SLURM_SUBMIT_DIR"
-
-# --- environment ------------------------------------------------------------
-# Option A: requirements.txt (no pyproject.toml)
-uv venv --python 3.12
-uv pip install -r requirements.txt
+# Recommended: prevent nested threading inside each worker process
+# export OMP_NUM_THREADS=1
+# export MKL_NUM_THREADS=1
+# export OPENBLAS_NUM_THREADS=1
+# export NUMEXPR_NUM_THREADS=1
 source .venv/bin/activate
 
 # Option B: project with pyproject.toml + uv.lock
