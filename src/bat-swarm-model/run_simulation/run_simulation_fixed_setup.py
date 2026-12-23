@@ -84,7 +84,7 @@ def run_simulation(cfg: DictConfig) -> None:
 
     visualize(
         output_dir=OUTPUT_DIR,
-        save_animation=False,#hydra_parent_dir,
+        save_animation=hydra_parent_dir,
         unique_id=f"job_number_{hydra_job_num}",
         resolution=50,
         show_sounds=False,

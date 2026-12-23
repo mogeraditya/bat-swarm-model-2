@@ -29,4 +29,5 @@ source .venv/bin/activate
 # --- run --------------------------------------------------------------------
 # NOTE: do NOT pass "-m 128". "-m" is Hydra's multirun flag and "128" is not a
 # valid override, which is what caused LexerNoViableAltException.
-srun python ./src/bat-swarm-model/run_simulation/run_simulation_fixed_setup_optima_pol_open_21_12.py -m
+# srun python ./src/bat-swarm-model/run_simulation/run_simulation_fixed_setup_optima_pol_open_21_12.py -m
+srun python ./src/bat-swarm-model/sweepers/subprocess_file_for_sweep.py
