@@ -93,14 +93,23 @@ def run_simulation(cfg: DictConfig) -> None:
             "arena",
             "polarization_milling",
             "info_text",
-            # "ipi_radial",
-            # "sum_radial",
-            # "intensity",
+            "ipi_radial",
+            "sum_radial",
+            "intensity",
         ],
-        rows=1,
+        rows=2,
         columns=3,
     )
+    job_dir = hydra_job_dir
+    for filepath in os.listdir(job_dir):
+        if "history" in filepath or ".json" in filepath:
+            os.remove(job_dir + "/" + filepath)
+        elif "_initial.pkl" in filepath:
+            os.remove(job_dir + "/" + filepath)
+        elif ".pkl.gz" in filepath:
+            os.remove(job_dir + "/" + filepath)
 
+    # os.remove(dir_of_one_param_file)
 
 if __name__ == "__main__":
     run_simulation()
