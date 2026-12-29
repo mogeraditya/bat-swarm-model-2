@@ -1026,7 +1026,7 @@ def given_history_list_generate_score_files(
 
     for parameter_name, parameter_value in parameter_dictionary.items():
         summary_data[parameter_name] = parameter_value
-
+        timeseries_columns[parameter_name] = [parameter_value] * len(nnd_timeseries)
     # ---------------------------------------------------------------
     # Write CSV files without pandas
     # ---------------------------------------------------------------
