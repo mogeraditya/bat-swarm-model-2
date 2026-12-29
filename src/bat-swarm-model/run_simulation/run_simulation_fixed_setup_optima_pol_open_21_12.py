@@ -83,6 +83,14 @@ def run_simulation(cfg: DictConfig) -> None:
     )
     mean_local_pol = df_scores["mean polarization"]
     print(f"col, pol = {interbat_col, mean_local_pol}")
+    job_dir = hydra_job_dir
+    for filepath in os.listdir(job_dir):
+        if "history" in filepath or ".json" in filepath:
+            os.remove(job_dir + "/" + filepath)
+        elif "_initial.pkl" in filepath:
+            os.remove(job_dir + "/" + filepath)
+        elif ".pkl.gz" in filepath:
+            os.remove(job_dir + "/" + filepath)
     return interbat_col, mean_local_pol
 
 if __name__ == "__main__":
