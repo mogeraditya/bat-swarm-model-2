@@ -79,27 +79,27 @@ def run_simulation(cfg: DictConfig) -> None:
         hydra_job_dir,
         job_uuid,
         hydra_job_num,
-        range_of_distance_for_local_score=np.arange(0.5, 4, 0.5),
+        range_of_distance_for_local_score=np.arange(2, 7, 1),
     )
 
-    visualize(
-        output_dir=OUTPUT_DIR,
-        save_animation=hydra_parent_dir,
-        unique_id=f"job_number_{hydra_job_num}",
-        resolution=50,
-        show_sounds=False,
-        focal_bat=0,
-        modules=[
-            "arena",
-            "polarization_milling",
-            "info_text",
-            "ipi_radial",
-            "sum_radial",
-            "intensity",
-        ],
-        rows=2,
-        columns=3,
-    )
+    # visualize(
+    #     output_dir=OUTPUT_DIR,
+    #     save_animation=hydra_parent_dir,
+    #     unique_id=f"job_number_{hydra_job_num}",
+    #     resolution=50,
+    #     show_sounds=False,
+    #     focal_bat=0,
+    #     modules=[
+    #         "arena",
+    #         "polarization_milling",
+    #         "info_text",
+    #         "ipi_radial",
+    #         "sum_radial",
+    #         "intensity",
+    #     ],
+    #     rows=2,
+    #     columns=3,
+    # )
     job_dir = hydra_job_dir
     for filepath in os.listdir(job_dir):
         if "history" in filepath or ".json" in filepath:

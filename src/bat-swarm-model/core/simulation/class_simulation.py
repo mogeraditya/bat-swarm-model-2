@@ -330,7 +330,7 @@ class Simulation:
         bat_positions = [(f(bat.position.x), f(bat.position.y)) for bat in self.bats]
         # local polarization/density for every bat, computed once per frame
         local_polarization_list, local_density_list = (
-            compute_local_polarization_per_bat(bat_directions, bat_positions, 3.5)
+            compute_local_polarization_per_bat(bat_directions, bat_positions, 4.5)
         )
         local_polarization_mean, local_density_mean = aggregate_local_polarization(
             local_polarization_list, local_density_list, "mean"

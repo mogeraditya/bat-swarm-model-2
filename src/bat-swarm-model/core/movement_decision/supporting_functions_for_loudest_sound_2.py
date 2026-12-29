@@ -352,8 +352,10 @@ def given_matrix_find_cell_to_respond_to_loudest_sound(
     is_bat_doing_attraction = bool(
         np.any(matrix_based_on_attraction_range > intensity_threshold_for_attraction)
     )
-    
+    # if is_bat_doing_attraction:
+    #     print(f"{parameters_df["ANGLE_RANGE_FOR_ATTRACTION"]}")
     if not is_bat_doing_attraction:
+        # print(f"{parameters_df["ANGLE_RANGE_FOR_ATTRACTION_MAX"]}")
         (
         matrix_based_on_attraction_range,
         attraction_range_indices,

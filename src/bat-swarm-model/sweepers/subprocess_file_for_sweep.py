@@ -35,7 +35,7 @@ BAT_FRONTAL_RANGES = [60]
 CONSISTENCY_TIME_DELAY_CAPS = [0.014]
 CONSISTENCY_WINDOWS = [5]
 LOUDNESS_TIME_DELAY_CAPS = [0.0, 0.030]
-N_JOBS = 18
+N_JOBS = 72
 JAMMER_RESOLUTIONS = [1000]
 CONTROLLER_TYPES = ["treatment", "positive_control", "negative_control", "null_control"]
 

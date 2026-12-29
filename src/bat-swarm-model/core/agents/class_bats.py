@@ -658,12 +658,12 @@ class Bat:
         # ):
         if np.abs(angle_between_current_and_new) > 1e-10:
 
-            if str2bool(self.any_consistent_sound):
-                self.is_bat_rotating = True
-            elif np.abs(angle_between_current_and_new) <= np.radians(
-                self.parameters_df["ANGLE_RANGE_FOR_ATTRACTION"]
-            ) and not str2bool(self.any_consistent_sound):
-                self.is_bat_rotating = False
+            # if str2bool(self.any_consistent_sound):
+            self.is_bat_rotating = True
+            # elif np.abs(angle_between_current_and_new) <= np.radians(
+            #     self.parameters_df["ANGLE_RANGE_FOR_ATTRACTION"]
+            # ) and not str2bool(self.any_consistent_sound):
+            #     self.is_bat_rotating = False
                 # self.speed = np.random.normal(loc=5, scale=1)
 
             # self.speed = self.parameters_df["BAT_SLOW_SPEED"]
