@@ -39,7 +39,7 @@ from simulation.class_simulation import Simulation
 
 SEEDS = [78467, 21, 646001, 1024, 777, 101920, 12121, 7520, 6458, 9230]
 
-@hydra.main(version_base=None, config_path="../core/config/", config_name="optimization_config")
+@hydra.main(version_base=None, config_path="../core/config/", config_name="optimization_config_pol")
 def run_simulation(cfg: DictConfig) -> None:
    
     pol_scores = []
