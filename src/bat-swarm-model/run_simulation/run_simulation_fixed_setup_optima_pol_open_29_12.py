@@ -77,7 +77,9 @@ def run_simulation(cfg: DictConfig) -> None:
             hydra_parent_dir + "/data_file_storage/",
             f"job_number_{hydra_job_num}",
         )
-
+        
+        
+        
         df_scores, interbat_col, wall_col = given_history_list_generate_score_files(
             history_list,
             hydra_job_dir,
@@ -96,8 +98,12 @@ def run_simulation(cfg: DictConfig) -> None:
             elif ".pkl.gz" in filepath:
                 os.remove(job_dir + "/" + filepath)
 
-            collision_scores.append(interbat_col)
-            pol_scores.append(mean_local_pol)
+        if len(history_list)<110000:
+            interbat_col = np.inf
+            mean_local_pol = -np.inf
+
+        collision_scores.append(interbat_col)
+        pol_scores.append(mean_local_pol)
     return np.mean(collision_scores), np.mean(pol_scores)
 
 if __name__ == "__main__":

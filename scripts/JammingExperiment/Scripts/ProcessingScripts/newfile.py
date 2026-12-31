@@ -10,6 +10,6 @@ sys.path.extend(
 from data_storage.combine_files_post_storage import merge_summary_files
 
 data_storage_dir = (
-    "/home/adityamoger/Documents/group_experiment_data_plotting/multirun/2026-12-29/19-20-35/"
+    "/home/adityamoger/Documents/passive_experiment_optimization_comparision/run_simulation_fixed_setup_optima_pol_open_21_12/"
 )
 merge_summary_files(data_storage_dir, data_storage_dir + "timeseries_merged_29_12.csv")

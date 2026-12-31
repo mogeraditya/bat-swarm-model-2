@@ -96,8 +96,11 @@ def run_simulation(cfg: DictConfig) -> None:
             elif ".pkl.gz" in filepath:
                 os.remove(job_dir + "/" + filepath)
 
-            collision_scores.append(interbat_col)
-            mil_scores.append(mean_milling)
+        if len(history_list)<110000:
+            interbat_col = np.inf
+            mean_milling = -np.inf
+        collision_scores.append(interbat_col)
+        mil_scores.append(mean_milling)
     return np.mean(collision_scores), np.mean(mil_scores)
 
 if __name__ == "__main__":
