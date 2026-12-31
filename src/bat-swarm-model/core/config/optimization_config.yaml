@@ -23,8 +23,8 @@ hydra:
       swapping_prob: 0.5
       constraints_func: null
     direction: [minimize, maximize]
-    storage: sqlite:///optimization_sweep_31_12_open_mill.db
-    study_name: optimize_for_passive_31_12_open_mill
+    storage: sqlite:///optimization_sweep_31_12_open_pol.db
+    study_name: optimize_for_passive_31_12_open_pol
     n_trials: 600
     n_jobs: 72
     params:
