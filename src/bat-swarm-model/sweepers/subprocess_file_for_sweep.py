@@ -3,7 +3,7 @@ import subprocess
 # import hydra
 
 # Parameters to vary
-NUM_BATS_VALUES = [30]
+NUM_BATS_VALUES = [10]
 SEEDS = [
     1307,
     521,
