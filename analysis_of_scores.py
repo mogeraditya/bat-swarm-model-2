@@ -1,6 +1,6 @@
 import marimo
 
-__generated_with = "0.25.2"
+__generated_with = "0.26.1"
 app = marimo.App()
 
 
@@ -25,6 +25,10 @@ def _(pd):
 @app.cell
 def _(df, sns):
     sns.scatterplot(data=df, x="local polarization, range 2", y="local polarization, range 2")
+
+
+@app.cell
+def _():
     return
 
 

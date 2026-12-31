@@ -26,7 +26,7 @@ hydra:
     storage: sqlite:///optimization_sweep_09_12_walls_pol.db
     study_name: optimize_for_passive_09_12_walls_pol
     n_trials: 600
-    n_jobs: 72
+    n_jobs: 128
     params:
       bat.PROPENSITY_TO_KEEP_HEADING: range(0.1, 7, step=0.5)
       # bat.ROTATION_TIME_DELAY_CAP: range(0.012, 0.052, step=0.010)

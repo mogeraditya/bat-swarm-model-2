@@ -48,4 +48,4 @@ ANGLE_RANGE_FOR_REPULSION: 45
 NEIGHBOUR_SELECTION: "weighted_average"
 #redundant
 BEHAVIOUR_RULE: "consistency"
-STORE_HEARING: "yes"
+STORE_HEARING: "no"

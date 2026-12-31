@@ -265,7 +265,7 @@ class Bat:
                 direction_vector=self.direction,
             )
             # add it to the list of sounds in the simulation
-            self.emitted_sounds.append(sound)
+            # self.emitted_sounds.append(sound)
             self.emit_times.append(current_time)
             sound_objects.append(sound)
 
