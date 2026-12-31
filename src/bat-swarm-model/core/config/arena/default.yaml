@@ -1,5 +1,5 @@
 #time
-SIM_DURATION: 120
+SIM_DURATION: 30
 TIME_STEP: 0.001
 DISTANCE_CAP: 300
 
@@ -27,7 +27,7 @@ CLEANUP_PLOT_DATA: 2000
 #constants!
 SOUND_SPEED: 343
 AIR_ABSORPTION: 1
-seed: 07
+seed: 1212
 control_type : "treatment"
 
 # TODO: redundant

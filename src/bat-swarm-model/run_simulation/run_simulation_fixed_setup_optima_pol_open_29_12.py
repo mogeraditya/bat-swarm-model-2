@@ -98,7 +98,7 @@ def run_simulation(cfg: DictConfig) -> None:
 
             collision_scores.append(interbat_col)
             pol_scores.append(mean_local_pol)
-    return np.mean(collision_scores), np.mean(mean_local_pol)
+    return np.mean(collision_scores), np.mean(pol_scores)
 
 if __name__ == "__main__":
     run_simulation()

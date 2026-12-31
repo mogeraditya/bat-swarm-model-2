@@ -200,6 +200,7 @@ def compute_polarization(bat_directions):
 def compute_milling_from_normalized(
     normalized_directions,
     bat_positions,
+    unsigned=False # TODO : FLAHG THIUS BECAUSE UNSIGNED MILLING
 ):
     """
     Compute milling using already-normalized direction vectors.
@@ -225,7 +226,8 @@ def compute_milling_from_normalized(
             normalized_radial_vectors[:, 0] * normalized_directions[:, 1]
             - normalized_radial_vectors[:, 1] * normalized_directions[:, 0]
         )
-
+        if unsigned:
+            return float(np.abs(cross_products).mean())
         return float(abs(cross_products.mean()))
 
     if number_of_dimensions == 3:
@@ -235,7 +237,8 @@ def compute_milling_from_normalized(
         )
 
         mean_cross_product = cross_products.mean(axis=0)
-
+        if unsigned:
+            return float(np.abs(cross_products).mean())
         return float(np.linalg.norm(mean_cross_product))
 
     raise ValueError(
@@ -244,7 +247,7 @@ def compute_milling_from_normalized(
     )
 
 
-def compute_milling(bat_directions, bat_positions):
+def compute_milling(bat_directions, bat_positions, unsigned=False):
     """
     Compute milling for one frame.
     """
@@ -261,6 +264,7 @@ def compute_milling(bat_directions, bat_positions):
     return compute_milling_from_normalized(
         normalized_directions,
         positions,
+        unsigned=unsigned
     )
 
 
@@ -462,6 +466,7 @@ def compute_frame_scores(
     bat_directions,
     bat_positions,
     neighbourhood_distances,
+    unsigned= False
 ):
     """
     Compute all frame-based scores for one frame.
@@ -509,6 +514,7 @@ def compute_frame_scores(
     milling = compute_milling_from_normalized(
         normalized_directions,
         positions,
+        unsigned=unsigned
     )
 
     local_polarization = np.empty(
